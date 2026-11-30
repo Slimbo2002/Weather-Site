@@ -38,6 +38,7 @@ body{
 .enter-location button:hover{
     border: 1px solid rgb(0, 46, 73);
     background-color: rgb(0, 46, 73);
+    cursor:pointer;
 }
 .weather-wrapper{
     display: flex;
