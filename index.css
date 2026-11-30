@@ -5,7 +5,7 @@ body{
 }
 .title{
     text-align: center;
-    font-size: 100px;
+    font-size: 50px;
     color: white;
     margin: 0;
     padding: 10px;
@@ -41,36 +41,58 @@ body{
 }
 .weather-wrapper{
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     text-align: center;
+
+    gap: 50px;
 }
 .current-weather{
-    margin:30px auto;
-    min-width: 545px;
-    max-width: fit-content;
+    margin:30px 0;
+    width: min(545px, 90vw);
 
     border: 1px solid rgb(1, 128, 179);
     border-radius: 20px;
     background-color: rgb(0, 107, 150);
 
-    padding: 20px;
+    padding: 0 20px;
+}
+.week-weather{
+    display: none;
+    margin:30px 0;
+    width: min(545px, 90vw);
+
+    border: 1px solid rgb(1, 128, 179);
+    border-radius: 20px;
+    background-color: rgb(0, 107, 150);
+
+    padding: 0 20px;
+}
+.week-weather
+.current-weather h2{
+    padding: 0;
+    margin: 0;
+
+    font-size: 40px;
 }
 .current-weather h3{
     padding: 0;
     margin: 0;
 }
-.location-text,
-.feels-like{
+.location-text{
     font-size: 40px;
+    text-align: center;
+}
+.feels-like{
+    font-size: 30px;
     text-align: center;
 }
 .location-country{
     font-size: 35px;
 }
 .temperature{
-    font-size: 60px;
+    font-size: 80px;
 }
 .high-low{
     display: flex;
@@ -81,7 +103,7 @@ body{
     margin: 0;
 }
 .high-low h4{
-    font-size: 30px;
+    font-size: 25px;
     padding:0;
     margin: 0;
 }

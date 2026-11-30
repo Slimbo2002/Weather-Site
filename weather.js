@@ -6,58 +6,68 @@ const currentLocation = document.querySelector('#location-text');
 const temperature = document.querySelector('#temperature');
 const weatherIcon = document.querySelector('#weather-icon');
 const feelsLike = document.querySelector('#feels-like');
+const currentDay = document.querySelector('#current-day');
 
 const highText = document.querySelector('#high');
 const lowText = document.querySelector('#low');
 
 const todayForecast = document.querySelector('#todays-forecast');
 
-const currentInput = "";
-
-
 async function GetCurrentWeather(location){
     const res = await fetch(`https://api.weatherapi.com/v1/current.json?key=${key}&q=${location}`);
     const data = await res.json();
     return data;
 }
+
 async function GetForecastWeather(location){
-    const res = await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${key}&q=${location}`);
+    const res = await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${key}&q=${location}&days=2`);
     const data = await res.json();
     return data;
 }
-async function UpdateUI(){
 
+async function UpdateUI(){
+    UpdateCurrentWeather();
+}
+
+async function UpdateCurrentWeather(){
     todayForecast.innerHTML = "";
 
     let location = locationInput.value;
     let currentWeather = await GetCurrentWeather(location);
     let forecastWeather = await GetForecastWeather(location);
-    let currentTime = new Date().getHours();
 
+    let lastUpdated = new Date(currentWeather.current.last_updated);
+    let currentTime = new Date();
+    let formattedTime = lastUpdated.toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit'
+    });
+
+    currentDay.textContent = `Today - ${formattedTime}`;
     currentLocation.textContent = currentWeather.location.name + ", " + currentWeather.location.region;
     temperature.textContent = Math.round(currentWeather.current.temp_c) + "°";
-    feelsLike.textContent = "Feels Like: " + currentWeather.current.feelslike_c + "°";  
+    feelsLike.textContent = "Feels Like: " + Math.round(currentWeather.current.feelslike_c) + "°";  
 
     let todaysForecast = forecastWeather.forecast.forecastday[0];
 
-    highText.textContent = `H: ${todaysForecast.day.maxtemp_c}`;
-    lowText.textContent = `L: ${todaysForecast.day.mintemp_c}`;
+    highText.textContent = `H: ${Math.round(todaysForecast.day.maxtemp_c)}° |`;
+    lowText.textContent = `L: ${Math.round(todaysForecast.day.mintemp_c)}°`;
 
-    let hourlyForcast = forecastWeather.forecast.forecastday[0].hour;
+    let hourlyForcast = forecastWeather.forecast.forecastday.flatMap(day => day.hour);
     let displayedHours = 0;
 
     for(let i = 0; i < hourlyForcast.length; i++){
         let currentSubject = hourlyForcast[i];
+        let forecastDate = new Date(currentSubject.time);
 
-        if(new Date(currentSubject.time).getHours() >= currentTime && displayedHours<6){
+        if((forecastDate >= currentTime ||(forecastDate.getHours() === currentTime.getHours() && forecastDate.toDateString() === currentTime.toDateString()))&& displayedHours <= 6){
             let formattedTime;
-            let forecastHour = new Date(currentSubject.time).getHours();
         
-            if(forecastHour == currentTime){
+            if(forecastDate.getHours() === currentTime.getHours() && forecastDate.toDateString() === currentTime.toDateString()){
                 formattedTime = "Now";
             }
             else{
-                formattedTime = new Date(currentSubject.time).getHours();
+                formattedTime = forecastDate.getHours().toString().padStart(2,'0');
             }
             
             todayForecast.innerHTML += 
