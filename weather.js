@@ -76,7 +76,7 @@ async function UpdateCurrentWeather(){
         let currentSubject = hourlyForcast[i];
         let forecastTime = currentSubject.time_epoch;
 
-        if(forecastTime >= currentHour && displayedHours < 6){
+        if(forecastTime >= currentHour && displayedHours <= 7){
 
             let formattedTime;
 
