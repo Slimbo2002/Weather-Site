@@ -20,7 +20,7 @@ async function GetCurrentWeather(location){
 }
 
 async function GetForecastWeather(location){
-    const res = await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${key}&q=${location}&days=2`);
+    const res = await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${key}&q=${location}&days=7`);
     const data = await res.json();
     return data;
 }
@@ -37,7 +37,8 @@ async function UpdateCurrentWeather(){
     let forecastWeather = await GetForecastWeather(location);
 
     let lastUpdated = new Date(currentWeather.current.last_updated);
-    let currentTime = new Date();
+    let currentTime = currentWeather.location.localtime_epoch;
+    let currentHour = Math.floor(currentTime / 3600) * 3600;
     let formattedTime = lastUpdated.toLocaleTimeString([], {
         hour: 'numeric',
         minute: '2-digit'
@@ -57,27 +58,29 @@ async function UpdateCurrentWeather(){
     let displayedHours = 0;
 
     for(let i = 0; i < hourlyForcast.length; i++){
-        let currentSubject = hourlyForcast[i];
-        let forecastDate = new Date(currentSubject.time);
 
-        if((forecastDate >= currentTime ||(forecastDate.getHours() === currentTime.getHours() && forecastDate.toDateString() === currentTime.toDateString()))&& displayedHours <= 6){
+        let currentSubject = hourlyForcast[i];
+        let forecastTime = currentSubject.time_epoch;
+
+        if(forecastTime >= currentHour && displayedHours < 6){
+
             let formattedTime;
-        
-            if(forecastDate.getHours() === currentTime.getHours() && forecastDate.toDateString() === currentTime.toDateString()){
+
+            if(forecastTime === currentHour){
                 formattedTime = "Now";
             }
             else{
-                formattedTime = forecastDate.getHours().toString().padStart(2,'0');
+                formattedTime = currentSubject.time.split(" ")[1].substring(0, 2);
             }
-            
-            todayForecast.innerHTML += 
-            `
-            <div class = "weather-card">
-                <h3>${formattedTime}</h3>
-                <img src ="${currentSubject.condition.icon}" height="64" width="64">
-                <h3>${Math.round(currentSubject.temp_c)}°</h3>
-            </div>
-            `
+
+            todayForecast.innerHTML += `
+                <div class="weather-card">
+                    <h3>${formattedTime}</h3>
+                    <img src="${currentSubject.condition.icon}" height="64" width="64">
+                    <h3>${Math.round(currentSubject.temp_c)}°</h3>
+                </div>
+            `;
+
             displayedHours++;
         }
     }

@@ -116,4 +116,7 @@ body{
     background-color: rgb(0, 107, 150);
     border-radius: 20px;
 }
+.todays-forecast h3{
+    font-size: 20px;
+}
 
