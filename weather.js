@@ -24,6 +24,21 @@ async function GetForecastWeather(location){
     const data = await res.json();
     return data;
 }
+function getLocation(){
+    const successCallback = (position) => {
+        const latitude = position.coords.latitude;
+        const longitude = position.coords.longitude;
+
+        locationInput.value = `${latitude},${longitude}`;
+        UpdateUI();
+    };
+
+    const errorCallback= (error)=>{
+        console.error(error);
+    }
+
+    navigator.geolocation.getCurrentPosition(successCallback, errorCallback);
+}
 
 async function UpdateUI(){
     UpdateCurrentWeather();
@@ -33,8 +48,7 @@ async function UpdateCurrentWeather(){
     todayForecast.innerHTML = "";
 
     let location = locationInput.value;
-    let currentWeather = await GetCurrentWeather(location);
-    let forecastWeather = await GetForecastWeather(location);
+    let [currentWeather,forecastWeather] = await Promise.all([GetCurrentWeather(location),GetForecastWeather(location)]);
 
     let lastUpdated = new Date(currentWeather.current.last_updated);
     let currentTime = currentWeather.location.localtime_epoch;
@@ -91,4 +105,8 @@ locationInput.addEventListener("keypress", function (e){
     if(e.key == "Enter"){
         UpdateUI();
     }
+});
+
+window.addEventListener("DOMContentLoaded", () => {
+    getLocation();
 });
