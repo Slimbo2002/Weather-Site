@@ -1,3 +1,6 @@
+* {
+    box-sizing: border-box;
+}
 body{
     background-color: rgb(0, 138, 192);
     color: white;
@@ -50,27 +53,46 @@ body{
     gap: 50px;
 }
 .current-weather{
-    margin:30px 0;
-    width: min(545px, 90vw);
+    width: min(600px, 94vw);
+    box-sizing: border-box;
+    margin: 30px auto;
 
     border: 1px solid rgb(1, 128, 179);
     border-radius: 20px;
     background-color: rgb(0, 107, 150);
 
     padding: 0 20px;
+
+    text-align: center;
 }
-.week-weather{
-    display: none;
-    margin:30px 0;
-    width: min(545px, 90vw);
-
-    border: 1px solid rgb(1, 128, 179);
-    border-radius: 20px;
-    background-color: rgb(0, 107, 150);
-
+.week-weather {
+    width: 100%;
+    max-width: 545px;
+    margin: 0 auto;
     padding: 0 20px;
 }
-.week-weather
+.week-weather-day {
+    display: grid;
+    grid-template-columns: 1.2fr 35px 1.4fr 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+
+    width: 100%;
+    gap: 5px;
+    padding: 12px 0;
+}
+.week-weather-day span {
+    font-size: clamp(12px, 1.5vw, 20px);
+    font-weight: bold;
+    text-align: center;
+    white-space: nowrap;
+}
+.week-weather-day img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
 .current-weather h2{
     padding: 0;
     margin: 0;
@@ -83,11 +105,9 @@ body{
 }
 .location-text{
     font-size: 40px;
-    text-align: center;
 }
 .feels-like{
     font-size: 30px;
-    text-align: center;
 }
 .location-country{
     font-size: 35px;
@@ -108,16 +128,45 @@ body{
     padding:0;
     margin: 0;
 }
-.todays-forecast{
+.todays-forecast {
     display: flex;
-    flex-direction: row;
     justify-content: center;
-    padding: 40px;
-
-    background-color: rgb(0, 107, 150);
-    border-radius: 20px;
+    gap: 15px;
+    padding: 30px 10px;
+    margin-bottom: 20px;
 }
 .todays-forecast h3{
     font-size: 20px;
 }
 
+.enter-location {
+    width: min(95%, 600px);
+    margin: 0 auto;
+}
+
+.enter-location input {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    .title {
+        font-size: 36px;
+    }
+
+    .location-text {
+        font-size: 28px;
+    }
+
+    .temperature {
+        font-size: 65px;
+    }
+
+    .week-weather-day {
+        gap: 2px;
+    }
+
+    .week-weather-day span {
+        font-size: 12px;
+    }
+}

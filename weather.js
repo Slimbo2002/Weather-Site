@@ -13,6 +13,8 @@ const lowText = document.querySelector('#low');
 
 const todayForecast = document.querySelector('#todays-forecast');
 
+const weeklyForecast = document.querySelector('#week-weather');
+
 async function GetCurrentWeather(location){
     const res = await fetch(`https://api.weatherapi.com/v1/current.json?key=${key}&q=${location}`);
     const data = await res.json();
@@ -42,6 +44,7 @@ function getLocation(){
 
 async function UpdateUI(){
     UpdateCurrentWeather();
+    UpdateWeeklyWeather();
 }
 
 async function UpdateCurrentWeather(){
@@ -76,16 +79,9 @@ async function UpdateCurrentWeather(){
         let currentSubject = hourlyForcast[i];
         let forecastTime = currentSubject.time_epoch;
 
-        if(forecastTime >= currentHour && displayedHours <= 7){
+        if(forecastTime >= currentHour && displayedHours < 6){
 
-            let formattedTime;
-
-            if(forecastTime === currentHour){
-                formattedTime = "Now";
-            }
-            else{
-                formattedTime = currentSubject.time.split(" ")[1].substring(0, 2);
-            }
+            let formattedTime = forecastTime === currentHour ? "Now" : currentSubject.time.split(" ")[1].substring(0, 2);
 
             todayForecast.innerHTML += `
                 <div class="weather-card">
@@ -97,6 +93,30 @@ async function UpdateCurrentWeather(){
 
             displayedHours++;
         }
+    }
+}
+
+async function UpdateWeeklyWeather(){
+    weeklyForecast.innerHTML = "";
+
+    let location = locationInput.value;
+    let forecast = await GetForecastWeather(location);
+
+
+    for(let i = 0; i < forecast.forecast.forecastday.length; i++){
+        let dayForecast = forecast.forecast.forecastday[i];
+
+        let dayName = i == 0 ? "Today" : new Date(dayForecast.date).toLocaleDateString('en-GB', {weekday: 'long'});
+
+        weeklyForecast.innerHTML += `
+            <div class = "week-weather-day">
+                <span id = "day-name">${dayName}</span>
+                <img src = "${dayForecast.day.condition.icon}" height = "32" width = "32">
+                <span id = "condition">${dayForecast.day.condition.text}</span>
+                <span id = "high">H: ${dayForecast.day.maxtemp_c}°</span>
+                <span id = "Low">L: ${dayForecast.day.mintemp_c}°</span>
+            </div>
+        `
     }
 }
 
